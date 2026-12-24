@@ -50,7 +50,7 @@ export function OrderDetailsForm({
           )}
           <TextField
             name="title"
-            label={event ? 'Name of the event' : 'What it is (optional)'}
+            label={event ? 'Name of the event' : 'Item name (optional)'}
             state={state}
             saved={order.title}
             maxLength={120}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { enoughToSearch, findClients } from './search';
+import { enoughToSearch, findClients, sameName } from './search';
 
 const c = (name: string, phone = '') => ({ name, phone });
 const clients = [
@@ -43,5 +43,20 @@ describe('finding a client by what she types (decision 0109)', () => {
 
   it('finds no one for a name she does not have', () => {
     expect(names('Rahel')).toEqual([]);
+  });
+});
+
+describe('the same name as a client (decision 0110)', () => {
+  it('is the same name whatever the case, accents or spaces', () => {
+    expect(sameName('Selam Bekele', '  selam   bekele ')).toBe(true);
+    expect(sameName('Sélam Bekele', 'Selam Bekele')).toBe(true);
+  });
+
+  it('is not a name that only starts the same', () => {
+    expect(sameName('Selam Bekele', 'Selam')).toBe(false);
+  });
+
+  it('is never an empty name', () => {
+    expect(sameName('', '  ')).toBe(false);
   });
 });

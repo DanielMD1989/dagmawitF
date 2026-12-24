@@ -19,7 +19,7 @@ export function AddGarmentForm({ orderId, first }: { orderId: string; first: boo
           <TextField
             name="garment-type"
             id="add-garment-type"
-            label="What it is"
+            label="Item name"
             state={state}
             maxLength={80}
             autoComplete="off"

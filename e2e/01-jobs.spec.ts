@@ -87,7 +87,8 @@ test('a refused form keeps what she typed, her steps too, and says what is missi
   await expect(page.locator('#due-on-error')).toHaveText('Choose a day.');
   // A refusal takes her to the field to fix (decision 0100).
   await expect(page.getByLabel('Delivery day')).toBeFocused();
-  await expect(page.getByLabel("Client's name")).toHaveValue('Selam Bekele');
+  await expect(page.getByRole('combobox', { name: 'Client name' })).toHaveValue('Selam Bekele');
+  await expect(page.getByLabel('Her phone (optional)')).toHaveValue('0911 22 33 44');
   await expect(page.getByLabel('Design brief (optional)')).toHaveValue(/^Ivory/);
   await expect(page.locator('.step-row')).toHaveCount(1);
   await expect(page.locator('.step-row').getByLabel('Day', { exact: true })).toHaveValue(inDays(4));
@@ -193,7 +194,7 @@ test('brief: the tab and the page say the same, and a second piece goes on the s
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['What is made', 'Pictures']);
   await expect(page.getByText('Garment', { exact: true })).toHaveCount(0);
   const add = await open(page.locator('main'), 'Add another piece');
-  await add.getByLabel('What it is').fill('Bridesmaid dress');
+  await add.getByLabel('Item name').fill('Bridesmaid dress');
   await add.getByLabel('Design brief (optional)').fill('Sage green chiffon, knee length');
   await add.getByRole('button', { name: 'Add', exact: true }).click();
   await page.getByRole('heading', { name: 'Bridesmaid dress' }).waitFor();
@@ -527,7 +528,7 @@ test('order 3: a taken order number is refused at its field', async () => {
   await page.getByLabel('Order number').fill('1');
   await page.getByRole('button', { name: 'Save the order' }).click();
   await expect(page.locator('.error').first()).toHaveText(/already/i);
-  await expect(page.getByLabel('What it is (optional)')).toHaveValue('Trousers hem');
+  await expect(page.getByLabel('Item name (optional)')).toHaveValue('Trousers hem');
 });
 
 test('order 3: put on hold with no reason, it is on hold; with one, the reason is shown', async () => {
@@ -677,6 +678,42 @@ test('clients: found by typing, never all listed at once (decision 0109)', async
   await find.fill('');
   await page.getByRole('button', { name: /^Show all \d+ clients$/ }).click();
   await expect(page.getByRole('heading', { name: 'All clients' })).toBeVisible();
+});
+
+test('a new order: a name typed and left is the new client; her own name is asked about (decision 0110)', async () => {
+  await page.goto('/orders/new');
+  const name = page.getByRole('combobox', { name: 'Client name' });
+  // Her clients that match show as she types; she picks none and moves on to the item.
+  await name.fill('Selam');
+  await expect(page.getByRole('option', { name: /^Selam Bekele/ })).toBeVisible();
+  await page.getByLabel('Item name (optional)').fill('Kemis');
+  await expect(page.locator('.picker__status')).toHaveText('New client She will be added to your clients.');
+  await expect(page.locator('input[name="client"]')).toHaveValue('new');
+  await expect(page.locator('input[name="client-name"]')).toHaveValue('Selam');
+  // Exactly one of her clients' names is not made new by itself.
+  await name.fill('selam  bekele');
+  await page.getByLabel('Item name (optional)').click();
+  const twin = page.getByRole('group', { name: 'Same name as a client' });
+  await expect(twin).toContainText('You already have a client called Selam Bekele');
+  await expect(page.locator('input[name="client"]')).toHaveValue('');
+  await inspect(page, 'new order, same name as a client');
+  await page.getByLabel('Delivery day').fill(inDays(30));
+  await page.getByRole('button', { name: 'Save the order' }).click();
+  await expect(page.locator('#client-error')).toHaveText(
+    'You already have a client with this name. Tap “It’s her” or “Someone else”.',
+  );
+  // Nothing she typed is lost by the refusal.
+  await expect(name).toHaveValue('selam  bekele');
+  await expect(page.getByLabel('Item name (optional)')).toHaveValue('Kemis');
+  await twin.getByRole('button', { name: 'Someone else' }).click();
+  await expect(page.locator('input[name="client"]')).toHaveValue('new');
+  await name.fill('selam bekele');
+  await page
+    .getByRole('group', { name: 'Same name as a client' })
+    .getByRole('button', { name: 'It’s her' })
+    .click();
+  await expect(page.locator('.picked__name')).toHaveText('Selam Bekele');
+  await expect(page.locator('input[name="client"]')).toHaveValue(/[0-9a-f-]{36}/);
 });
 
 test('clients: a client with orders cannot be deleted; one without can', async () => {

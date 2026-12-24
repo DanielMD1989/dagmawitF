@@ -1,10 +1,10 @@
 'use client';
 
 import { startTransition, useActionState, useState, type FormEvent } from 'react';
-import { ClientPicker, type PickableClient } from '@/components/ClientPicker';
+import { ClientPicker, NO_CHOICE, type ClientChoice, type PickableClient } from '@/components/ClientPicker';
 import { FormNotice } from '@/components/FormNotice';
 import { TextArea, TextField } from '@/components/fields';
-import { fieldValue, idle } from '@/lib/action-state';
+import { idle } from '@/lib/action-state';
 import { isIsoDate } from '@/domain/dates';
 import { daysLeft } from '@/domain/jobs/words';
 import { NEW_CLIENT, NO_CLIENT } from '@/domain/orders/forms';
@@ -43,12 +43,11 @@ export function NewJobForm({
   // An event is made from "New event", an order from "New order": the form is one or the other from the start, so an
   // event is never asked which customer it is for (decision 0084).
   const event = initialClient === NO_CLIENT;
-  const [client, setClient] = useState(
-    event ? NO_CLIENT : fieldValue(state, 'client', initialClient ?? (clients.length ? '' : NEW_CLIENT)),
-  );
+  const [client, setClient] = useState<ClientChoice>(() => {
+    const id = initialClient && initialClient !== NO_CLIENT ? initialClient : null;
+    return id ? { kind: 'existing', id } : NO_CHOICE;
+  });
   const [due, setDue] = useState('');
-  // The name she typed looking for her client, kept for a new one.
-  const [newName, setNewName] = useState('');
 
   return (
     <form onSubmit={submit} className="form" noValidate aria-busy={pending}>
@@ -61,45 +60,34 @@ export function NewJobForm({
           </h2>
           <ClientPicker
             clients={clients}
-            value={client}
+            choice={client}
             newValue={NEW_CLIENT}
-            onPick={(value, typed) => {
-              setClient(value);
-              if (typed !== undefined) setNewName(typed);
-            }}
-            error={state.errors.client}
+            onChange={setClient}
+            error={state.errors.client ?? state.errors['client-name']}
           />
-          {client === NEW_CLIENT && (
-            <div className="form-grid form-grid--2">
-              <TextField
-                name="client-name"
-                label="Client's name"
-                state={state}
-                saved={newName}
-                autoComplete="off"
-                maxLength={120}
-              />
-              <TextField
-                name="client-phone"
-                label="Phone (optional)"
-                state={state}
-                type="tel"
-                inputMode="tel"
-                autoComplete="off"
-                maxLength={30}
-              />
-            </div>
+          {client.kind === 'new' && client.name.trim() !== '' && (
+            <TextField
+              name="client-phone"
+              label="Her phone (optional)"
+              state={state}
+              type="tel"
+              inputMode="tel"
+              autoComplete="off"
+              placeholder="09…"
+              maxLength={30}
+            />
           )}
         </section>
       )}
 
       <section className="section" aria-labelledby="what-heading">
         <h2 id="what-heading" className="sr-only">
-          {event ? 'The event' : 'What it is'}
+          {event ? 'The event' : 'The item'}
         </h2>
         <TextField
           name="title"
-          label={event ? 'Name of the event' : 'What it is (optional)'}
+          label={event ? 'Name of the event' : 'Item name (optional)'}
+          placeholder={event ? undefined : 'Wedding dress, suit…'}
           state={state}
           list={event ? undefined : 'garment-types'}
           autoComplete="off"

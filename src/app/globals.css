@@ -2985,7 +2985,15 @@ h4 {
 .picker {
   position: relative;
 }
+.picker__box {
+  position: relative;
+}
 .picker__list {
+  position: absolute;
+  z-index: 5;
+  top: 100%;
+  left: 0;
+  right: 0;
   list-style: none;
   margin: 6px 0 0;
   padding: 4px 0;
@@ -3017,6 +3025,31 @@ h4 {
   color: var(--accent);
   font-weight: 600;
   border-top: 1px solid var(--line);
+}
+/* What she typed and did not pick is a new client (decision 0110): said under the field, so it is never a surprise. */
+.picker__status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.picker__badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 600;
+}
+.picker__twin {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--tint);
+}
+.picker__twin p {
+  margin: 0 0 8px;
 }
 .picked {
   display: flex;

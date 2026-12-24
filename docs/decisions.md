@@ -932,3 +932,24 @@ Her clients will be many, and the order form listed them all in a drop-down; the
 
 The match is one function (`src/domain/clients/search.ts`), shared by both. Her clients come to the phone with the page
 (up to 2,000), so finding is instant and works on a weak signal; past that, the search would move to the database.
+
+## 0110. The client is the name she types
+
+On a new order, "For" was a search, and a client who was not yet hers had to be added with "+ Add “…” as a new
+client" before her name was copied into a second box, "Client's name". She typed the name and moved on, as anyone
+would; the order was then refused at Save for having no client, and what she had typed seemed lost. "For" was also
+not clear as a label.
+
+Now the field is "Client name", and what she types is the client: two letters still show the clients that match, and
+tapping one picks her (decision 0109); a name she typed and did not pick is a new client, said under the field ("New
+client: she will be added to your clients"), with "Her phone (optional)" beside it. There is no second name box and
+nothing to remember to tap. A name that is exactly one of her clients' names (case, accents and spaces aside) is not
+made new by itself, so a client is not doubled by accident: she is asked "It’s her" or "Someone else". Saved without
+answering, the order is refused with that question, and the form keeps everything she typed.
+
+"What it is" on an order and on an item is now "Item name", with "Wedding dress, suit…" as its example.
+
+The same change found a fault of decision 0109: the matches opened in the page's flow, so when she tapped the field
+below, the field lost focus, the matches closed, and what she was tapping moved up before her finger lifted; the tap
+landed on something else or on nothing. The matches now open over the form, and closing them moves nothing. With a
+name that is exactly a client's, the question takes the matches' place.

@@ -16,6 +16,15 @@ export interface Findable {
 const fold = (s: string) => s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().trim();
 const digitsOf = (s: string) => s.replace(/\D/g, '');
 
+/**
+ * Whether two names are the same name, as she would read them: case, accents and spacing aside (decision 0110). A
+ * new client called exactly what one of hers is called is asked about, not made by itself.
+ */
+export function sameName(a: string, b: string): boolean {
+  const norm = (s: string) => fold(s).replace(/\s+/g, ' ');
+  return norm(a) !== '' && norm(a) === norm(b);
+}
+
 /** Whether what she typed is enough to look. */
 export function enoughToSearch(query: string): boolean {
   const q = fold(query);
