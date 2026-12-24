@@ -61,3 +61,20 @@ export function findClients<C extends Findable>(clients: readonly C[], query: st
     .slice(0, limit)
     .map((x) => x.c);
 }
+
+/**
+ * Her clients that look added twice (decision 0111): groups of two or more with the same name, case, accents and
+ * spaces aside. Each group keeps the order the clients were given in; the groups come by name.
+ */
+export function sameNameGroups<C extends Findable>(clients: readonly C[]): C[][] {
+  const groups = new Map<string, C[]>();
+  for (const c of clients) {
+    const key = fold(c.name).replace(/\s+/g, ' ');
+    if (!key) continue;
+    groups.set(key, [...(groups.get(key) ?? []), c]);
+  }
+  return [...groups.entries()]
+    .filter(([, g]) => g.length > 1)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, g]) => g);
+}

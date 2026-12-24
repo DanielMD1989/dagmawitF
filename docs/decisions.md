@@ -953,3 +953,22 @@ The same change found a fault of decision 0109: the matches opened in the page's
 below, the field lost focus, the matches closed, and what she was tapping moved up before her finger lifted; the tap
 landed on something else or on nothing. The matches now open over the form, and closing them moves nothing. With a
 name that is exactly a client's, the question takes the matches' place.
+
+## 0111. A client added twice is merged, not removed
+
+She added a client twice. Removing one was refused when it had an order (orders are kept as a record, decision
+0039), and nothing else joined the two. Now two clients who are one person are merged:
+
+- **Where.** On Clients, "Added twice?" lists the names two or more clients share (case, accents and spaces aside),
+  each a tap from merging. On any client, More → "Merge with another client"; she finds the other by typing.
+- **Which to keep.** She chooses; the one with more orders is offered first. The one kept keeps her name.
+- **What moves.** In the database, in one transaction (`public.merge_client`): the other's orders, delivered and
+  cancelled ones too; her measurements, every version numbered again by the day it was taken, so the latest is
+  still the last taken, and garments keep the measurements they were made to; her history. The kept client takes
+  her phone if she had none, and her notes unless already among hers. Then the other is removed. It is confirmed
+  first and cannot be undone.
+- **Finished orders.** A delivered or cancelled order still cannot change, except here: the merge marks its own
+  transaction (with its transaction id, which nothing through the API can set), and only the rule for finished
+  orders and the rule that frees garments from an old client's measurements read the mark.
+
+Two clients who really share a name stay listed under "Added twice?"; they are simply not merged.

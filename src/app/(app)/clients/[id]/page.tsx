@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { BackLink } from '@/components/BackLink';
 import { notFound } from 'next/navigation';
 import { ConfirmAction } from '@/components/ConfirmAction';
-import { Sheet } from '@/components/Sheet';
+import { Chevron, Sheet } from '@/components/Sheet';
 import { MeasurementVersions } from '@/components/MeasurementVersions';
 import { StatusChip } from '@/components/StatusChip';
 import { formatDay } from '@/domain/dates';
@@ -57,11 +57,18 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
               </div>
             </details>
           </div>
+          <div className="sheet__group">
+            {/* A client added twice is merged, not removed: her orders stay (decision 0111). */}
+            <Link href={`/clients/${client.id}/merge`} className="sheet__row">
+              Merge with another client
+              <Chevron />
+            </Link>
+          </div>
           <div className="sheet__group sheet__group--warn">
             {client.orders.length > 0 ? (
               <p className="sheet__note">
                 {client.name} has {client.orders.length === 1 ? 'an order' : 'orders'}, kept as a record, so
-                she cannot be removed.
+                she cannot be removed. Added twice? Merge her with the other one.
               </p>
             ) : (
               <ConfirmAction

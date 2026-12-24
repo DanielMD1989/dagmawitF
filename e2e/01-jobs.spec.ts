@@ -716,6 +716,52 @@ test('a new order: a name typed and left is the new client; her own name is aske
   await expect(page.locator('input[name="client"]')).toHaveValue(/[0-9a-f-]{36}/);
 });
 
+test('clients: one added twice is merged into one, her orders kept (decision 0111)', async () => {
+  // Added again by mistake, with an order of her own.
+  await page.goto('/clients/new');
+  await page.getByLabel('Name', { exact: true }).fill('Selam Bekele');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await page.waitForURL(/\/clients\/[0-9a-f-]{36}$/);
+  const duplicate = page.url().split('/').at(-1)!;
+  await page.getByRole('link', { name: 'New order for Selam Bekele' }).click();
+  await fillNewJob(page, { title: 'Shawl', due: inDays(40) });
+  await page.getByRole('button', { name: 'Save the order' }).click();
+  await page.waitForURL(/\/orders\/[0-9a-f-]{36}$/);
+  const moved = orderOfUrl();
+
+  // Clients says so.
+  await page.goto('/clients');
+  const twins = page.getByRole('region', { name: 'Added twice?' });
+  await expect(twins.getByRole('link')).toHaveText(['Selam Bekele2 clients with this name · Merge']);
+
+  // From her page: More, Merge, find the other by typing, keep the first one.
+  await page.goto(`/clients/${duplicate}`);
+  await (await more(page)).getByRole('link', { name: 'Merge with another client' }).click();
+  await page.waitForURL(`**/clients/${duplicate}/merge`);
+  await page.getByLabel('The other client').fill('Selam');
+  await page
+    .getByRole('list', { name: 'Clients found' })
+    .getByRole('button', { name: /^Selam Bekele/ })
+    .click();
+  // The one with more orders is offered to keep.
+  const keep = page.getByRole('radio', { name: /^Selam Bekele0911 22 33 44/ });
+  await expect(keep).toBeChecked();
+  await inspect(page, 'merge clients');
+  await page.getByRole('button', { name: 'Merge into Selam Bekele' }).click();
+  await page.getByRole('button', { name: 'Yes, merge' }).click();
+  await page.waitForURL(`**/clients/${ids.client1}`);
+  // Her orders are all hers now, the moved one too; the duplicate is gone.
+  await expect(page.getByRole('link', { name: /Shawl/ })).toBeVisible();
+  await page.goto(`/orders/${moved}`);
+  await expect(page.locator('.order-head')).toContainText('Selam Bekele');
+  await page.goto('/clients');
+  await expect(page.getByRole('region', { name: 'Added twice?' })).toHaveCount(0);
+  errors.allow(/status of 404/);
+  await page.goto(`/clients/${duplicate}`);
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+  errors.allow(null);
+});
+
 test('clients: a client with orders cannot be deleted; one without can', async () => {
   await page.goto(`/clients/${ids.client1}`);
   const sheet = await more(page);

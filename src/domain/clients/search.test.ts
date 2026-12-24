@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { enoughToSearch, findClients, sameName } from './search';
+import { enoughToSearch, findClients, sameName, sameNameGroups } from './search';
 
 const c = (name: string, phone = '') => ({ name, phone });
 const clients = [
@@ -58,5 +58,28 @@ describe('the same name as a client (decision 0110)', () => {
 
   it('is never an empty name', () => {
     expect(sameName('', '  ')).toBe(false);
+  });
+});
+
+describe('clients that look added twice (decision 0111)', () => {
+  const c = (id: string, name: string) => ({ id, name, phone: '' });
+
+  it('groups clients with the same name, and only those', () => {
+    const groups = sameNameGroups([
+      c('1', 'Selam Bekele'),
+      c('2', 'Hanna'),
+      c('3', 'selam  bekele'),
+      c('4', 'Abeba'),
+      c('5', 'Abéba'),
+      c('6', 'Selam'),
+    ]);
+    expect(groups.map((g) => g.map((x) => x.id))).toEqual([
+      ['4', '5'],
+      ['1', '3'],
+    ]);
+  });
+
+  it('finds none when every name is different', () => {
+    expect(sameNameGroups([c('1', 'Selam'), c('2', 'Hanna')])).toEqual([]);
   });
 });
