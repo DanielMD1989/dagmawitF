@@ -724,6 +724,9 @@ test('clients: one added twice is merged into one, her orders kept (decision 011
   await page.waitForURL(/\/clients\/[0-9a-f-]{36}$/);
   const duplicate = page.url().split('/').at(-1)!;
   await page.getByRole('link', { name: 'New order for Selam Bekele' }).click();
+  // On the order form, with her already chosen, before filling it.
+  await page.waitForURL(`**/orders/new?client=${duplicate}`);
+  await expect(page.locator('.picked__name')).toHaveText('Selam Bekele');
   await fillNewJob(page, { title: 'Shawl', due: inDays(40) });
   await page.getByRole('button', { name: 'Save the order' }).click();
   await page.waitForURL(/\/orders\/[0-9a-f-]{36}$/);
