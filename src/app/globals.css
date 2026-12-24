@@ -2985,7 +2985,15 @@ h4 {
 .picker {
   position: relative;
 }
+.picker__box {
+  position: relative;
+}
 .picker__list {
+  position: absolute;
+  z-index: 5;
+  top: 100%;
+  left: 0;
+  right: 0;
   list-style: none;
   margin: 6px 0 0;
   padding: 4px 0;

@@ -43,11 +43,12 @@ export function ClientPicker({
   const list = useId();
   const query = choice.kind === 'new' ? choice.name : '';
   const matches = useMemo(() => findClients(clients, query), [clients, query]);
-  const looking = open && enoughToSearch(query) && matches.length > 0;
   const chosen = choice.kind === 'existing' ? clients.find((c) => c.id === choice.id) : undefined;
   // The client already called exactly this, if she has not said this one is someone else.
   const twin =
     choice.kind === 'new' && !choice.another ? clients.find((c) => sameName(c.name, query)) : undefined;
+  // With a name that is exactly a client's, the question under the field takes the place of the matches.
+  const looking = open && !twin && enoughToSearch(query) && matches.length > 0;
 
   const pick = (c: PickableClient) => {
     onChange({ kind: 'existing', id: c.id });
@@ -81,67 +82,70 @@ export function ClientPicker({
       <label htmlFor="client-search">Client name</label>
       <input type="hidden" name="client" value={status === 'new' ? newValue : ''} />
       <input type="hidden" name="client-name" value={name} />
-      <input
-        id="client-search"
-        className="input"
-        type="text"
-        role="combobox"
-        autoComplete="off"
-        autoCapitalize="words"
-        enterKeyHint="next"
-        placeholder="Type her name or phone"
-        maxLength={120}
-        value={query}
-        aria-expanded={looking}
-        aria-controls={list}
-        aria-autocomplete="list"
-        aria-activedescendant={looking ? `${list}-${active}` : undefined}
-        aria-invalid={Boolean(error)}
-        aria-describedby={describedBy}
-        onChange={(e) => {
-          onChange({ kind: 'new', name: e.target.value, another: false });
-          setActive(0);
-          setOpen(true);
-        }}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
-        onKeyDown={(e) => {
-          if (!looking) return;
-          if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            setActive((a) => (a + 1) % matches.length);
-          } else if (e.key === 'ArrowUp') {
-            e.preventDefault();
-            setActive((a) => (a - 1 + matches.length) % matches.length);
-          } else if (e.key === 'Enter') {
-            e.preventDefault();
-            pick(matches[active]!);
-          } else if (e.key === 'Escape') {
-            setOpen(false);
-          }
-        }}
-      />
-      {looking && (
-        <ul id={list} className="picker__list" role="listbox" aria-label="Your clients with this name">
-          {matches.map((c, i) => (
-            <li
-              key={c.id}
-              id={`${list}-${i}`}
-              role="option"
-              aria-selected={i === active}
-              className="picker__option"
-              // Picked on press, before the field loses focus and closes the list.
-              onMouseDown={(e) => {
-                e.preventDefault();
-                pick(c);
-              }}
-            >
-              <span className="picker__name">{c.name}</span>
-              {c.phone && <span className="picker__phone">{c.phone}</span>}
-            </li>
-          ))}
-        </ul>
-      )}
+      {/* The matches open over what follows, so closing them moves nothing she is about to tap. */}
+      <div className="picker__box">
+        <input
+          id="client-search"
+          className="input"
+          type="text"
+          role="combobox"
+          autoComplete="off"
+          autoCapitalize="words"
+          enterKeyHint="next"
+          placeholder="Type her name or phone"
+          maxLength={120}
+          value={query}
+          aria-expanded={looking}
+          aria-controls={list}
+          aria-autocomplete="list"
+          aria-activedescendant={looking ? `${list}-${active}` : undefined}
+          aria-invalid={Boolean(error)}
+          aria-describedby={describedBy}
+          onChange={(e) => {
+            onChange({ kind: 'new', name: e.target.value, another: false });
+            setActive(0);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setOpen(false)}
+          onKeyDown={(e) => {
+            if (!looking) return;
+            if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              setActive((a) => (a + 1) % matches.length);
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              setActive((a) => (a - 1 + matches.length) % matches.length);
+            } else if (e.key === 'Enter') {
+              e.preventDefault();
+              pick(matches[active]!);
+            } else if (e.key === 'Escape') {
+              setOpen(false);
+            }
+          }}
+        />
+        {looking && (
+          <ul id={list} className="picker__list" role="listbox" aria-label="Your clients with this name">
+            {matches.map((c, i) => (
+              <li
+                key={c.id}
+                id={`${list}-${i}`}
+                role="option"
+                aria-selected={i === active}
+                className="picker__option"
+                // Picked on press, before the field loses focus and closes the list.
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  pick(c);
+                }}
+              >
+                <span className="picker__name">{c.name}</span>
+                {c.phone && <span className="picker__phone">{c.phone}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
       {status === 'new' && (
         <p id={`${list}-status`} className="picker__status">
           <span className="picker__badge">New client</span> She will be added to your clients.

@@ -948,3 +948,8 @@ made new by itself, so a client is not doubled by accident: she is asked "It’s
 answering, the order is refused with that question, and the form keeps everything she typed.
 
 "What it is" on an order and on an item is now "Item name", with "Wedding dress, suit…" as its example.
+
+The same change found a fault of decision 0109: the matches opened in the page's flow, so when she tapped the field
+below, the field lost focus, the matches closed, and what she was tapping moved up before her finger lifted; the tap
+landed on something else or on nothing. The matches now open over the form, and closing them moves nothing. With a
+name that is exactly a client's, the question takes the matches' place.
