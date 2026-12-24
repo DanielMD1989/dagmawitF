@@ -754,9 +754,13 @@ test('clients: one added twice is merged into one, her orders kept (decision 011
   await page.getByRole('button', { name: 'Yes, merge' }).click();
   await page.waitForURL(`**/clients/${ids.client1}`);
   // Her orders are all hers now, the moved one too; the duplicate is gone.
-  await expect(page.getByRole('link', { name: /Shawl/ })).toBeVisible();
+  await expect(page.locator(`a[href="/orders/${moved}"]`)).toBeVisible();
   await page.goto(`/orders/${moved}`);
   await expect(page.locator('.order-head')).toContainText('Selam Bekele');
+  // Deleted again, so the orders that follow have the numbers they expect.
+  await (await more(page)).getByRole('button', { name: 'Delete this order' }).click();
+  await page.getByRole('button', { name: 'Yes, delete' }).click();
+  await page.waitForURL(`${env.baseURL}/orders`);
   await page.goto('/clients');
   await expect(page.getByRole('region', { name: 'Added twice?' })).toHaveCount(0);
   errors.allow(/status of 404/);
