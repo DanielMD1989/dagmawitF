@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { enoughToSearch, findClients, sameName } from './search';
+import { enoughToSearch, findClients, likelierToKeep, sameName, sameNameGroups } from './search';
 
 const c = (name: string, phone = '') => ({ name, phone });
 const clients = [
@@ -58,5 +58,42 @@ describe('the same name as a client (decision 0110)', () => {
 
   it('is never an empty name', () => {
     expect(sameName('', '  ')).toBe(false);
+  });
+});
+
+describe('clients that look added twice (decision 0111)', () => {
+  const c = (id: string, name: string) => ({ id, name, phone: '' });
+
+  it('groups clients with the same name, and only those', () => {
+    const groups = sameNameGroups([
+      c('1', 'Selam Bekele'),
+      c('2', 'Hanna'),
+      c('3', 'selam  bekele'),
+      c('4', 'Abeba'),
+      c('5', 'Abéba'),
+      c('6', 'Selam'),
+    ]);
+    expect(groups.map((g) => g.map((x) => x.id))).toEqual([
+      ['4', '5'],
+      ['1', '3'],
+    ]);
+  });
+
+  it('finds none when every name is different', () => {
+    expect(sameNameGroups([c('1', 'Selam'), c('2', 'Hanna')])).toEqual([]);
+  });
+});
+
+describe('which of two to offer to keep (decision 0111)', () => {
+  const first = { id: 'first', orders: 1, addedAt: '2026-11-01T09:00:00Z' };
+  const second = { id: 'second', orders: 1, addedAt: '2026-12-24T09:00:00Z' };
+
+  it('is the one with more orders', () => {
+    expect(likelierToKeep(first, { ...second, orders: 3 }).id).toBe('second');
+  });
+
+  it('is the one added first, when they have as many orders', () => {
+    expect(likelierToKeep(first, second).id).toBe('first');
+    expect(likelierToKeep(second, first).id).toBe('first');
   });
 });

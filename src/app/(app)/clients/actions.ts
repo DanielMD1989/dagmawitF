@@ -165,3 +165,23 @@ async function makeUnmeasuredGarmentsUse(
       `Could not choose measurements for ${ids.length} garment(s) [${error.code}]: ${error.message}`,
     );
 }
+
+/**
+ * Merges a client added twice into the one she keeps (decision 0111): the duplicate's orders, measurements and
+ * history move, and the duplicate is removed, all in one step in the database. Then she is on the kept client.
+ */
+export async function mergeClients(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const typed = typedIn(formData);
+  const duplicate = idField(formData, 'duplicate');
+  const keep = idField(formData, 'keep');
+  if (!duplicate || !keep || duplicate === keep) return missing('client', typed);
+
+  const supabase = await createSupabase();
+  const { error } = await supabase.rpc('merge_client', { p_duplicate: duplicate, p_keep: keep });
+  if (error?.code === 'P0002') return missing('client', typed);
+  if (error) return unexpected('the merge', error, typed);
+
+  changed('/', 'layout');
+  redirect(`/clients/${keep}`);
+}

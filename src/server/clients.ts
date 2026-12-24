@@ -14,18 +14,24 @@ export interface ClientListItem {
   /** Orders that are not yet delivered or cancelled. */
   openOrders: number;
   orders: number;
+  /** When she was added: of two that are one person, the second is usually the mistake (decision 0111). */
+  addedAt: string;
 }
 
 const listRow = z.object({
   id: z.string(),
   name: z.string(),
   phone: z.string(),
+  created_at: z.string(),
   orders: z.array(z.object({ status })),
 });
 
 /** All of her clients by name, with how many orders each has. */
 export async function loadClients(supabase: SupabaseClient): Promise<ClientListItem[]> {
-  const { data, error } = await supabase.from('client').select('id, name, phone, orders(status)').limit(2000);
+  const { data, error } = await supabase
+    .from('client')
+    .select('id, name, phone, created_at, orders(status)')
+    .limit(2000);
   if (error) fail('her clients', error);
   return z
     .array(listRow)
@@ -34,6 +40,7 @@ export async function loadClients(supabase: SupabaseClient): Promise<ClientListI
       id: c.id,
       name: c.name,
       phone: c.phone,
+      addedAt: c.created_at,
       orders: c.orders.length,
       openOrders: c.orders.filter((o) => !isClosed(o.status as OrderStatus)).length,
     }))
