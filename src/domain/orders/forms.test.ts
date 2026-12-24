@@ -56,6 +56,17 @@ const newJob = (over: Record<string, string> = {}) =>
   });
 
 describe('a new order', () => {
+  it('without a client says what is missing (decision 0110)', () => {
+    expect(parseNewJob(newJob({ client: '', 'client-name': '' }), ctx)).toMatchObject({
+      ok: false,
+      errors: { client: 'Type her name.' },
+    });
+    expect(parseNewJob(newJob({ client: '', 'client-name': 'Selam Bekele' }), ctx)).toMatchObject({
+      ok: false,
+      errors: { client: 'You already have a client with this name. Tap “It’s her” or “Someone else”.' },
+    });
+  });
+
   it('for a client: what it is, its day, and the steps she built with their days', () => {
     expect(parseNewJob(newJob(), ctx)).toEqual({
       ok: true,

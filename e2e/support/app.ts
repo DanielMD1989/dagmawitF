@@ -135,22 +135,21 @@ export async function fillNewJob(
   } else if (url.pathname !== '/orders/new' || url.searchParams.get('event') === '1')
     await page.goto('/orders/new');
   // She finds her client by typing a few letters, and picks her from what matches (decision 0109).
-  const forWhom = page.getByRole('combobox', { name: 'For' });
+  const forWhom = page.getByRole('combobox', { name: 'Client name' });
   if (job.client === 'event') {
     // No customer is asked.
   } else if (typeof job.client === 'object') {
-    // She types the name, finds no one, and adds it as a new client: its name comes filled in.
+    // She types the name of someone who is not yet her client, and moves on: that is the new client (decision 0110).
     await forWhom.fill(job.client.name);
-    await page.getByRole('option', { name: /^\+ Add/ }).click();
-    await expect(page.getByLabel("Client's name")).toHaveValue(job.client.name);
-    if (job.client.phone) await page.getByLabel('Phone (optional)').fill(job.client.phone);
+    await expect(page.locator('.picker__status')).toContainText('New client');
+    if (job.client.phone) await page.getByLabel('Her phone (optional)').fill(job.client.phone);
   } else if (job.client) {
     await forWhom.fill(job.client.slice(0, 4));
     await page.getByRole('option', { name: new RegExp(`^${esc(job.client)}`) }).click();
   }
   if (job.title !== undefined)
     await page
-      .getByLabel(job.client === 'event' ? 'Name of the event' : 'What it is (optional)')
+      .getByLabel(job.client === 'event' ? 'Name of the event' : 'Item name (optional)')
       .fill(job.title);
   if (job.brief) {
     await open(page.locator('main'), 'Design brief, notes and order number');

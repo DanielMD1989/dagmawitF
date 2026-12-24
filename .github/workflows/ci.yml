@@ -91,7 +91,7 @@ jobs:
       # Starts the built app on port 3000 itself (e2e/playwright.config.ts), then runs the specs in order.
       - run: npm run test:e2e
 
-      - if: failure()
+      - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report

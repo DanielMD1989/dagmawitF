@@ -418,7 +418,7 @@ test('the keyboard alone: take an order', async () => {
 
   await page.goto('/orders/new');
   await page.locator('body').focus();
-  const client = page.getByRole('combobox', { name: 'For' });
+  const client = page.getByRole('combobox', { name: 'Client name' });
   await tabTo(client);
   // She types a few letters of her client's name, and Enter picks the first that matches (decision 0109).
   await page.keyboard.type('Han');
@@ -430,7 +430,7 @@ test('the keyboard alone: take an order', async () => {
   const [y, m, d] = inDays(20).split('-');
   await page.keyboard.type(dayFirst ? `${d}${m}${y}` : `${m}${d}${y}`);
   await expect(due).toHaveValue(inDays(20));
-  await tabTo(page.getByLabel('What it is (optional)'));
+  await tabTo(page.getByLabel('Item name (optional)'));
   await page.keyboard.type('Netela shawl');
   // A step is a tap: Enter on its button, then its day.
   await tabTo(page.getByRole('button', { name: '+ Fitting', exact: true }));

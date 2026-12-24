@@ -46,7 +46,7 @@ export function GarmentCard({
               <TextField
                 name="garment-type"
                 id={`${id}-type`}
-                label="What it is"
+                label="Item name"
                 state={state}
                 saved={garment.garmentType}
                 maxLength={80}

@@ -98,7 +98,12 @@ export function parseNewJob(data: FormData, context: { today: IsoDate }): Result
   } else if (isUuid(chosen)) {
     client = { kind: 'existing', id: chosen };
   } else if (chosen !== NO_CLIENT) {
-    errors.client = 'Choose a client, or add a new one.';
+    // Only an undecided name comes here (decision 0110): none typed, or one that is already a client's, not yet said
+    // to be her or someone else.
+    errors.client =
+      text(data, 'client-name') === ''
+        ? 'Type her name.'
+        : 'You already have a client with this name. Tap “It’s her” or “Someone else”.';
   }
 
   const title = text(data, 'title');
