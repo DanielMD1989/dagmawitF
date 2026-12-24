@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { enoughToSearch, findClients, sameName, sameNameGroups } from './search';
+import { enoughToSearch, findClients, likelierToKeep, sameName, sameNameGroups } from './search';
 
 const c = (name: string, phone = '') => ({ name, phone });
 const clients = [
@@ -81,5 +81,19 @@ describe('clients that look added twice (decision 0111)', () => {
 
   it('finds none when every name is different', () => {
     expect(sameNameGroups([c('1', 'Selam'), c('2', 'Hanna')])).toEqual([]);
+  });
+});
+
+describe('which of two to offer to keep (decision 0111)', () => {
+  const first = { id: 'first', orders: 1, addedAt: '2026-11-01T09:00:00Z' };
+  const second = { id: 'second', orders: 1, addedAt: '2026-12-24T09:00:00Z' };
+
+  it('is the one with more orders', () => {
+    expect(likelierToKeep(first, { ...second, orders: 3 }).id).toBe('second');
+  });
+
+  it('is the one added first, when they have as many orders', () => {
+    expect(likelierToKeep(first, second).id).toBe('first');
+    expect(likelierToKeep(second, first).id).toBe('first');
   });
 });

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { ConfirmAction } from '@/components/ConfirmAction';
-import { enoughToSearch, findClients } from '@/domain/clients/search';
+import { enoughToSearch, findClients, likelierToKeep } from '@/domain/clients/search';
 import { mergeClients } from '../../actions';
 
 interface Mergeable {
@@ -10,6 +10,7 @@ interface Mergeable {
   name: string;
   phone: string;
   orders: number;
+  addedAt: string;
 }
 
 const ordersWords = (n: number) => (n === 0 ? 'No orders' : n === 1 ? '1 order' : `${n} orders`);
@@ -29,9 +30,9 @@ export function MergeForm({
 }) {
   const [other, setOther] = useState<Mergeable | null>(initialOther);
   const [query, setQuery] = useState('');
-  // The one with more orders is the likelier one to keep; she can choose the other.
+  // The likelier one to keep is offered; she can choose the other.
   const [keepId, setKeepId] = useState<string>(() =>
-    initialOther && initialOther.orders > client.orders ? initialOther.id : client.id,
+    initialOther ? likelierToKeep(client, initialOther).id : client.id,
   );
   const found = useMemo(() => findClients(others, query), [others, query]);
 
@@ -63,7 +64,7 @@ export function MergeForm({
                     className="row-link row-link--button"
                     onClick={() => {
                       setOther(c);
-                      setKeepId(c.orders > client.orders ? c.id : client.id);
+                      setKeepId(likelierToKeep(client, c).id);
                     }}
                   >
                     <span className="row-link__title">{c.name}</span>

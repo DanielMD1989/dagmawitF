@@ -961,7 +961,7 @@ She added a client twice. Removing one was refused when it had an order (orders 
 
 - **Where.** On Clients, "Added twice?" lists the names two or more clients share (case, accents and spaces aside),
   each a tap from merging. On any client, More → "Merge with another client"; she finds the other by typing.
-- **Which to keep.** She chooses; the one with more orders is offered first. The one kept keeps her name.
+- **Which to keep.** She chooses; offered first is the one with more orders or, as many, the one added first. The one kept keeps her name.
 - **What moves.** In the database, in one transaction (`public.merge_client`): the other's orders, delivered and
   cancelled ones too; her measurements, every version numbered again by the day it was taken, so the latest is
   still the last taken, and garments keep the measurements they were made to; her history. The kept client takes

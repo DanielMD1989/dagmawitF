@@ -78,3 +78,12 @@ export function sameNameGroups<C extends Findable>(clients: readonly C[]): C[][]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([, g]) => g);
 }
+
+/**
+ * Of two clients who are one person, the one to offer to keep (decision 0111): the one with more orders, or, as
+ * many, the one added first, since the second is usually the one added by mistake. She can always choose the other.
+ */
+export function likelierToKeep<C extends { orders: number; addedAt: string }>(a: C, b: C): C {
+  if (a.orders !== b.orders) return a.orders > b.orders ? a : b;
+  return Date.parse(b.addedAt) < Date.parse(a.addedAt) ? b : a;
+}

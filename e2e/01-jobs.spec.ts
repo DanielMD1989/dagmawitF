@@ -746,7 +746,7 @@ test('clients: one added twice is merged into one, her orders kept (decision 011
     .getByRole('list', { name: 'Clients found' })
     .getByRole('button', { name: /^Selam Bekele/ })
     .click();
-  // The one with more orders is offered to keep.
+  // As many orders each: the one added first is offered to keep.
   const keep = page.getByRole('radio', { name: /^Selam Bekele\s*0911 22 33 44/ });
   await expect(keep).toBeChecked();
   await inspect(page, 'merge clients');
