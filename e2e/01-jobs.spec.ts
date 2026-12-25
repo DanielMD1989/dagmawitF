@@ -769,6 +769,39 @@ test('clients: one added twice is merged into one, her orders kept (decision 011
   errors.allow(null);
 });
 
+test('clients: a wrong name or phone is corrected on the same client, her orders with her (decision 0112)', async () => {
+  await page.goto('/clients');
+  const before = await page.getByLabel('Find a client').getAttribute('placeholder');
+  await page.goto(`/clients/${ids.client1}`);
+  const order = page.locator('a[href^="/orders/"]').first();
+  const orderUrl = (await order.getAttribute('href'))!;
+
+  await page.getByRole('link', { name: 'Edit Selam Bekele' }).click();
+  await page.waitForURL(`**/clients/${ids.client1}/edit`);
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Selam Bekele');
+  await inspect(page, 'edit client');
+  await page.getByLabel('Name', { exact: true }).fill('Selam Bekele Alemu');
+  await page.getByLabel('Phone (optional)').fill('0911 99 88 77');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  // Back on the same client, corrected.
+  await page.waitForURL(`**/clients/${ids.client1}`);
+  await expect(page.locator('h1')).toHaveText('Selam Bekele Alemu');
+  await expect(page.locator(`a[href="${orderUrl}"]`)).toBeVisible();
+  await page.goto(orderUrl);
+  await expect(page.locator('.order-head')).toContainText('Selam Bekele Alemu');
+  // No client was added.
+  await page.goto('/clients');
+  await expect(page.getByLabel('Find a client')).toHaveAttribute('placeholder', before!);
+
+  // Put back, for the tests that follow.
+  await page.goto(`/clients/${ids.client1}/edit`);
+  await page.getByLabel('Name', { exact: true }).fill('Selam Bekele');
+  await page.getByLabel('Phone (optional)').fill('0911 22 33 44');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await page.waitForURL(`**/clients/${ids.client1}`);
+  await expect(page.locator('h1')).toHaveText('Selam Bekele');
+});
+
 test('clients: a client with orders cannot be deleted; one without can', async () => {
   await page.goto(`/clients/${ids.client1}`);
   const sheet = await more(page);

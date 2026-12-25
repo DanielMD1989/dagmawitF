@@ -7,7 +7,10 @@ import { TextArea, TextField } from '@/components/fields';
 import { idle } from '@/lib/action-state';
 import { saveClient } from './actions';
 
-/** Changes a client's details: only what a job and a phone call need. A new one is added with NewClientForm. */
+/**
+ * Corrects a client's details, on the same client (decision 0112): only what a job and a phone call need. A new one is
+ * added with NewClientForm. Saved, she is back on the client.
+ */
 export function ClientForm({
   client,
 }: {
@@ -46,8 +49,8 @@ export function ClientForm({
         maxLength={2000}
       />
       <FormNotice state={state} />
-      <div className="btn-row">
-        <SubmitButton className="btn btn--main">Save details</SubmitButton>
+      <div className="btn-row form-bar">
+        <SubmitButton className="btn btn--main">Save changes</SubmitButton>
       </div>
     </form>
   );

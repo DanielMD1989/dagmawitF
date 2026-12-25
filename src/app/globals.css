@@ -2568,6 +2568,25 @@ h4 {
 .topbar .back {
   margin: 0;
 }
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+/* Correcting her details is one tap from her page (decision 0112). */
+.topbar__edit {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.topbar__edit:hover {
+  background: var(--tint);
+}
 .icon-btn--round {
   width: var(--tap);
   height: var(--tap);

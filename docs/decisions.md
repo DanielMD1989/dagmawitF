@@ -972,3 +972,13 @@ She added a client twice. Removing one was refused when it had an order (orders 
   orders and the rule that frees garments from an old client's measurements read the mark.
 
 Two clients who really share a name stay listed under "Added twice?"; they are simply not merged.
+
+## 0112. Correcting a client is an edit, one tap from her page
+
+A wrong name or phone was corrected under ⋯ → "Change her details", a fold inside a sheet, so it read like something
+rare or risky. It is ordinary: the same client, with a spelling or a number put right. Her orders, measurements and
+history belong to her, not to her name, so they show the corrected name everywhere and nothing else changes.
+
+Now her page has **Edit** at the top, beside ⋯. It opens her name, phone and notes on a screen of their own, with
+"Save changes" at the bottom; saved, she is back on the client. The ⋯ sheet keeps what is rarer: merging a client
+added twice (decision 0111) and removing one.
