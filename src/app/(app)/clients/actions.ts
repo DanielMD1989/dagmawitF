@@ -3,7 +3,7 @@
 import { changed } from '@/server/news';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { redirect } from 'next/navigation';
-import { failure, success, typedIn, type ActionState } from '@/lib/action-state';
+import { failure, typedIn, type ActionState } from '@/lib/action-state';
 import { violates } from '@/lib/database-errors';
 import { parseClient } from '@/domain/clients/forms';
 import { idField } from '@/domain/form-input';
@@ -73,7 +73,7 @@ export async function saveClient(_previous: ActionState, formData: FormData): Pr
   if (data.length !== 1) return missing('client', typed);
 
   changed('/', 'layout');
-  return success('Details saved.');
+  redirect(`/clients/${id}`);
 }
 
 export async function deleteClient(_previous: ActionState, formData: FormData): Promise<ActionState> {

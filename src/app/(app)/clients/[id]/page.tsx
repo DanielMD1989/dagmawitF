@@ -13,7 +13,6 @@ import { loadClient } from '@/server/clients';
 import { loadMeasurementFields, loadMeasurementSets } from '@/server/measurements';
 import { requireUser } from '@/server/session';
 import { createSupabase } from '@/server/supabase';
-import { ClientForm } from '../ClientForm';
 import { deleteClient } from '../actions';
 
 export const metadata: Metadata = { title: 'Client' };
@@ -35,52 +34,50 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
     <>
       <div className="topbar">
         <BackLink href="/clients">Clients</BackLink>
-        {/* Changing her details and removing her, together in one sheet (decision 0105). */}
-        <Sheet
-          title={client.name}
-          opener={
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <circle cx="5" cy="12" r="2" />
-              <circle cx="12" cy="12" r="2" />
-              <circle cx="19" cy="12" r="2" />
-            </svg>
-          }
-          openerClass="icon-btn icon-btn--round"
-          openerLabel="More for this client"
-          chevron={false}
-        >
-          <div className="sheet__group">
-            <details className="disclosure disclosure--row">
-              <summary>Change her details</summary>
-              <div className="disclosure__panel">
-                <ClientForm client={client} />
-              </div>
-            </details>
-          </div>
-          <div className="sheet__group">
-            {/* A client added twice is merged, not removed: her orders stay (decision 0111). */}
-            <Link href={`/clients/${client.id}/merge`} className="sheet__row">
-              Merge with another client
-              <Chevron />
-            </Link>
-          </div>
-          <div className="sheet__group sheet__group--warn">
-            {client.orders.length > 0 ? (
-              <p className="sheet__note">
-                {client.name} has {client.orders.length === 1 ? 'an order' : 'orders'}, kept as a record, so
-                she cannot be removed. Added twice? Merge her with the other one.
-              </p>
-            ) : (
-              <ConfirmAction
-                action={deleteClient}
-                fields={{ id: client.id }}
-                label="Remove this client"
-                question={`Remove ${client.name}, with all her saved measurements? This cannot be undone.`}
-                confirmLabel="Yes, remove"
-              />
-            )}
-          </div>
-        </Sheet>
+        <div className="topbar__actions">
+          {/* A wrong name or phone is corrected on the same client, one tap away (decision 0112). */}
+          <Link href={`/clients/${client.id}/edit`} className="topbar__edit">
+            Edit<span className="sr-only"> {client.name}</span>
+          </Link>
+          {/* Merging and removing her, in one sheet (decisions 0105, 0111). */}
+          <Sheet
+            title={client.name}
+            opener={
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <circle cx="5" cy="12" r="2" />
+                <circle cx="12" cy="12" r="2" />
+                <circle cx="19" cy="12" r="2" />
+              </svg>
+            }
+            openerClass="icon-btn icon-btn--round"
+            openerLabel="More for this client"
+            chevron={false}
+          >
+            <div className="sheet__group">
+              {/* A client added twice is merged, not removed: her orders stay (decision 0111). */}
+              <Link href={`/clients/${client.id}/merge`} className="sheet__row">
+                Merge with another client
+                <Chevron />
+              </Link>
+            </div>
+            <div className="sheet__group sheet__group--warn">
+              {client.orders.length > 0 ? (
+                <p className="sheet__note">
+                  {client.name} has {client.orders.length === 1 ? 'an order' : 'orders'}, kept as a record, so
+                  she cannot be removed. Added twice? Merge her with the other one.
+                </p>
+              ) : (
+                <ConfirmAction
+                  action={deleteClient}
+                  fields={{ id: client.id }}
+                  label="Remove this client"
+                  question={`Remove ${client.name}, with all her saved measurements? This cannot be undone.`}
+                  confirmLabel="Yes, remove"
+                />
+              )}
+            </div>
+          </Sheet>
+        </div>
       </div>
 
       <div className="page-head">
